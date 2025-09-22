@@ -90,7 +90,7 @@ export default function Page() {
       ) : children.length === 0 ? (
        <div className='text-gray-500 italic'>No subfolders</div>
       ) : (
-       <ul className='divide-y divide-gray-200 rounded-md bg-white shadow'>
+       <ul className='divide-y divide-gray-200 rounded-md bg-gray-800 shadow'>
         {children.map((c) => (
          <li
           key={c.id}

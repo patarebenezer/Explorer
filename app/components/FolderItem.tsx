@@ -26,7 +26,7 @@ export default function FolderItem({
   <li>
    <div
     className={`flex items-center px-2 py-1 rounded cursor-pointer transition-colors ${
-     selectedId === node.id ? "bg-blue-100 text-blue-800" : "hover:bg-gray-100"
+     selectedId === node.id ? "bg-blue-100 text-blue-800" : "hover:bg-gray-800"
     }`}
     style={{ marginLeft: level * 12 }}
     onClick={(e) => {
