@@ -1,103 +1,109 @@
-import Image from "next/image";
+/* eslint-disable @typescript-eslint/no-unused-expressions */
+"use client";
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+import { useEffect, useMemo, useState } from "react";
+import FolderTree from "./components/FolderTree";
+import RightPanel from "./components/RightPanel";
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+type Folder = {
+ id: number;
+ name: string;
+ parentId: number | null;
+ createdAt: string;
+ updatedAt: string;
+};
+
+type FolderNode = Folder & { children: FolderNode[] };
+
+export default function Page() {
+ const [folders, setFolders] = useState<Folder[]>([]);
+ const [selectedFolderId, setSelectedFolderId] = useState<number | null>(null);
+ const [children, setChildren] = useState<Folder[]>([]);
+
+ // fetch semua folder
+ useEffect(() => {
+  fetch("/api/folders")
+   .then((res) => res.json())
+   .then((data: Folder[]) => setFolders(data))
+   .catch(console.error);
+ }, []);
+
+ // bikin tree nested untuk panel kiri
+ const tree = useMemo<FolderNode[]>(() => {
+  const map = new Map<number, FolderNode>();
+  const roots: FolderNode[] = [];
+
+  folders.forEach((f) => map.set(f.id, { ...f, children: [] }));
+  folders.forEach((f) => {
+   if (f.parentId == null) roots.push(map.get(f.id)!);
+   else {
+    const parent = map.get(f.parentId);
+    parent ? parent.children.push(map.get(f.id)!) : roots.push(map.get(f.id)!);
+   }
+  });
+
+  // sort recursive
+  const sortRec = (node: FolderNode): void => {
+   node.children.sort((a, b) => a.name.localeCompare(b.name));
+   node.children.forEach(sortRec);
+  };
+  roots.forEach(sortRec);
+
+  return roots;
+ }, [folders]);
+
+ // ambil subfolder setiap kali selection berubah
+ useEffect(() => {
+  if (selectedFolderId == null) {
+   setChildren([]);
+   return;
+  }
+  fetch(`/api/folders/${selectedFolderId}/children`)
+   .then((res) => res.json())
+   .then((data: Folder[]) => setChildren(data))
+   .catch(console.error);
+ }, [selectedFolderId]);
+
+ return (
+  <div className='h-screen flex flex-col'>
+   {/* Header */}
+   <header className='p-4 border-b bg-white shadow-sm'>
+    <h1 className='text-xl font-bold text-gray-800'>Windows Explorer Demo</h1>
+   </header>
+
+   {/* Body */}
+   <div className='flex flex-1 overflow-hidden'>
+    {/* Left panel */}
+    <aside className='w-80 border-r bg-gray-50 overflow-auto p-3'>
+     <FolderTree
+      roots={tree}
+      selectedId={selectedFolderId}
+      onSelect={setSelectedFolderId}
+     />
+    </aside>
+
+    {/* Right panel */}
+    <main className='flex-1 overflow-auto p-6 bg-gray-50'>
+     <RightPanel parentId={selectedFolderId}>
+      {selectedFolderId == null ? (
+       <div className='text-gray-500 italic'>Select a folder on the left.</div>
+      ) : children.length === 0 ? (
+       <div className='text-gray-500 italic'>No subfolders</div>
+      ) : (
+       <ul className='divide-y divide-gray-200 rounded-md bg-white shadow'>
+        {children.map((c) => (
+         <li
+          key={c.id}
+          className='py-2 px-3 hover:bg-gray-100 transition-colors'
+         >
+          {c.name}
+         </li>
+        ))}
+       </ul>
+      )}
+     </RightPanel>
+    </main>
+   </div>
+  </div>
+ );
 }

@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Windows Explorer Demo (Next.js + Prisma + Tailwind)
 
-## Getting Started
+Ini adalah contoh aplikasi **Windows Explorer-like** yang dibangun menggunakan:
 
-First, run the development server:
+- **Next.js App Router** (folder `app/`)
+- **Prisma** (ORM, terhubung ke MySQL)
+- **TailwindCSS** (styling)
+- **TypeScript**
+
+Aplikasi ini menampilkan folder tree di panel kiri dan daftar subfolder di panel kanan.
+
+## Fitur
+
+- Panel kiri: struktur folder nested tanpa library tree eksternal (dibangun dari nol)
+- Panel kanan: menampilkan subfolder langsung dari folder yang dipilih
+- Data folder disimpan di MySQL via Prisma
+- Styling menggunakan TailwindCSS
+
+## Persiapan
+
+1. **Clone repo** lalu install dependencies:
+
+   ```bash
+   npm install
+   # atau
+   yarn
+   ```
+
+2. **Konfigurasi database**  
+   Buat file `.env` dan isi koneksi database MySQL Anda:
+
+   ```
+   DATABASE_URL="mysql://user:password@localhost:3306/nama_database"
+   ```
+
+3. **Jalankan migrasi & seed Prisma:**
+
+   ```bash
+   npx prisma migrate dev
+   npx prisma db seed
+   ```
+
+   Perintah ini akan membuat tabel `Folder` dan mengisi data contoh.
+
+## Menjalankan Development Server
 
 ```bash
 npm run dev
-# or
+# atau
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Akses [http://localhost:3000](http://localhost:3000) di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur Project
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  api/
+    folders/
+      route.ts                   // GET semua folder
+      [id]/children/route.ts     // GET subfolder berdasarkan parentId
+  components/
+    FolderTree.tsx
+    FolderItem.tsx
+    RightPanel.tsx
+  page.tsx                       // halaman utama
+prisma/
+  schema.prisma                  // definisi schema
+  seed.ts                        // seed data awal
+```
 
-## Learn More
+## Mengedit Halaman
 
-To learn more about Next.js, take a look at the following resources:
+Edit `app/page.tsx` untuk mengubah UI utama. TailwindCSS sudah terpasang dan siap dipakai di seluruh project.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Aplikasi ini siap di-deploy ke [Vercel](https://vercel.com) atau server Next.js lain. Pastikan variabel lingkungan `DATABASE_URL` terisi di platform yang Anda gunakan.
