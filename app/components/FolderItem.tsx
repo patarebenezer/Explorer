@@ -1,32 +1,28 @@
-// app/components/FolderItem.tsx
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
+import { IFolderNode } from "@/types/folder";
 
-type Node = {
- id: number;
- name: string;
- children?: Node[];
-};
+export interface IFolderItemProps {
+ node: IFolderNode;
+ level: number;
+ selectedId: number | null;
+ onSelect: (id: number | null) => void;
+}
 
 export default function FolderItem({
  node,
  level,
  selectedId,
  onSelect,
-}: {
- node: Node;
- level: number;
- selectedId: number | null;
- onSelect: (id: number | null) => void;
-}) {
+}: IFolderItemProps) {
  const [open, setOpen] = useState(false);
  const hasChildren = node.children && node.children.length > 0;
 
  return (
   <li>
    <div
-    className={`flex items-center px-2 py-1 rounded cursor-pointer transition-colors ${
-     selectedId === node.id ? "bg-blue-100 text-blue-800" : "hover:bg-gray-800"
+    className={`flex items-center cursor-pointer p-1 rounded ${
+     selectedId === node.id ? "bg-blue-100" : ""
     }`}
     style={{ marginLeft: level * 12 }}
     onClick={(e) => {
@@ -35,14 +31,11 @@ export default function FolderItem({
     }}
     onDoubleClick={(e) => {
      e.stopPropagation();
-     setOpen((v) => !v);
+     if (hasChildren) setOpen((v) => !v);
     }}
    >
-    {/* Toggle arrow */}
     <div
-     className={`w-5 text-center ${
-      hasChildren ? "cursor-pointer" : "cursor-default"
-     }`}
+     className='w-4 text-center'
      onClick={(e) => {
       e.stopPropagation();
       if (hasChildren) setOpen((v) => !v);
@@ -50,18 +43,15 @@ export default function FolderItem({
     >
      {hasChildren ? (open ? "▾" : "▸") : "•"}
     </div>
-
-    {/* Folder name */}
-    <div className='ml-2 text-sm'>{node.name}</div>
+    <span className='ml-2'>{node.name}</span>
    </div>
 
-   {/* Render children recursively */}
    {hasChildren && open && (
-    <ul className='list-none pl-0'>
-     {node.children!.map((c) => (
+    <ul className='list-none p-0'>
+     {node.children!.map((child) => (
       <FolderItem
-       key={c.id}
-       node={c}
+       key={child.id}
+       node={child}
        level={level + 1}
        selectedId={selectedId}
        onSelect={onSelect}

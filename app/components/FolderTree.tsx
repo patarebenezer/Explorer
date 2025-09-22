@@ -1,40 +1,34 @@
-// app/components/FolderTree.tsx
 "use client";
-import React from "react";
-import FolderItem from "./FolderItem";
 
-type Node = {
- id: number;
- name: string;
- children?: Node[];
-};
+import FolderItem from "@/components/FolderItem";
+import { IFolderNode } from "@/types/folder";
 
-export default function FolderTree({
- roots,
- selectedId,
- onSelect,
-}: {
- roots: Node[];
+export interface IFolderTreeProps {
+ roots: IFolderNode[];
  selectedId: number | null;
  onSelect: (id: number | null) => void;
-}) {
+}
+
+export default function FolderTree({
+ roots = [],
+ selectedId,
+ onSelect,
+}: IFolderTreeProps) {
+ if (!roots.length) {
+  return <div className='text-gray-500 text-sm italic'>No folders</div>;
+ }
+
  return (
-  <div className='text-sm'>
-   {roots.length === 0 ? (
-    <div className='text-gray-500'>No folders</div>
-   ) : (
-    <ul className='list-none pl-2'>
-     {roots.map((r) => (
-      <FolderItem
-       key={r.id}
-       node={r}
-       level={0}
-       selectedId={selectedId}
-       onSelect={onSelect}
-      />
-     ))}
-    </ul>
-   )}
-  </div>
+  <ul className='list-none p-2 text-sm'>
+   {roots.map((node) => (
+    <FolderItem
+     key={node.id}
+     node={node}
+     level={0}
+     selectedId={selectedId}
+     onSelect={onSelect}
+    />
+   ))}
+  </ul>
  );
 }
